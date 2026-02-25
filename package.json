@@ -1,0 +1,42 @@
+{
+  "name": "pauth-js",
+  "version": "0.1.0",
+  "description": "Official JavaScript/TypeScript SDK for pauth.me - Phone-based authentication API",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "type-check": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["pauth", "authentication", "phone", "api", "sdk", "typescript"],
+  "author": "pauth.me",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pauth-me/pauth-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pauth-me/pauth-js/issues"
+  },
+  "homepage": "https://github.com/pauth-me/pauth-js#readme",
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
