@@ -24,12 +24,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pauth-me/pauth-js.git"
+    "url": "git+https://github.com/mskz-ptplus-jp/pauth-js.git"
   },
   "bugs": {
-    "url": "https://github.com/pauth-me/pauth-js/issues"
+    "url": "https://github.com/mskz-ptplus-jp/pauth-js/issues"
   },
-  "homepage": "https://github.com/pauth-me/pauth-js#readme",
+  "homepage": "https://github.com/mskz-ptplus-jp/pauth-js#readme",
   "devDependencies": {
     "tsup": "^8.0.0",
     "typescript": "^5.0.0",
