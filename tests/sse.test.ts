@@ -1,29 +1,97 @@
-import { describe, it, expect } from 'vitest';
-// import { readSSEStream } from '../src/sse';
+import { describe, it, expect, vi } from 'vitest';
+import { readSSEStream } from '../src/sse';
+import { StreamError, TimeoutError } from '../src/errors';
+
+function makeSSEStream(chunks: string[]): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  let i = 0;
+  return new ReadableStream({
+    pull(controller) {
+      if (i < chunks.length) {
+        controller.enqueue(encoder.encode(chunks[i++]));
+      } else {
+        controller.close();
+      }
+    }
+  });
+}
+
+const mockFetch = vi.fn();
+vi.stubGlobal('fetch', mockFetch);
 
 describe('readSSEStream', () => {
-  it('should parse SSE event and resolve when pin is received', async () => {
-    // TODO Phase 2: ReadableStream を手動構築してモック
-    // data: {"expires_in": 590, "callerd_number": "+81...", "pin": "1234"}
-    // → { pin: "1234", callerd_number: "+81..." } で resolve
+  it('should resolve with pin when received', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      body: makeSSEStream([
+        'data: {"expires_in": 590, "callerd_number": "+819012345678", "pin": "1234"}\n\n'
+      ]),
+      headers: new Headers(),
+    });
+    const result = await readSSEStream(
+      'https://pauth.me/api/v1/entry/+819012345678',
+      'test-token'
+    );
+    expect(result.pin).toBe('1234');
   });
 
-  it('should handle chunked SSE events (split across multiple reads)', async () => {
-    // TODO Phase 2: チャンク分割パターン:
-    // chunk1: 'data: {"expires'
-    // chunk2: '_in": 590, "callerd_number": "...", "pin": "1234"}\n\n'
-    // → 正しくパースされること
+  it('should handle chunked SSE (split across multiple reads)', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      body: makeSSEStream([
+        'data: {"expires_in": 590, "callerd_number": "+819012345678",',
+        ' "pin": "1234"}\n\n'
+      ]),
+      headers: new Headers(),
+    });
+    const result = await readSSEStream(
+      'https://pauth.me/api/v1/entry/+819012345678',
+      'test-token'
+    );
+    expect(result.pin).toBe('1234');
   });
 
-  it('should continue reading when pin is null', async () => {
-    // TODO Phase 2: pin: null のイベントを複数回受信後、pin: "1234" で resolve
+  it('should continue when pin is null, resolve on next non-null pin', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      body: makeSSEStream([
+        'data: {"expires_in": 590, "callerd_number": "+819012345678", "pin": null}\n\n',
+        'data: {"expires_in": 580, "callerd_number": "+819012345678", "pin": "5678"}\n\n',
+      ]),
+      headers: new Headers(),
+    });
+    const result = await readSSEStream(
+      'https://pauth.me/api/v1/entry/+819012345678',
+      'test-token'
+    );
+    expect(result.pin).toBe('5678');
   });
 
   it('should throw TimeoutError when stream ends without pin', async () => {
-    // TODO Phase 2
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      body: makeSSEStream([
+        'data: {"expires_in": 590, "callerd_number": "+819012345678", "pin": null}\n\n',
+      ]),
+      headers: new Headers(),
+    });
+    await expect(
+      readSSEStream('https://pauth.me/api/v1/entry/+819012345678', 'test-token')
+    ).rejects.toThrow(TimeoutError);
   });
 
   it('should throw StreamError on HTTP error', async () => {
-    // TODO Phase 2: HTTP 500 → StreamError
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 500,
+      headers: new Headers(),
+    });
+    await expect(
+      readSSEStream('https://pauth.me/api/v1/entry/+819012345678', 'test-token')
+    ).rejects.toThrow(StreamError);
   });
 });
