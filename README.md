@@ -1,5 +1,9 @@
 # pauth-js
 
+[![Website](https://img.shields.io/badge/Website-pauth.me-blue)](https://pauth.me)
+[![Docs](https://img.shields.io/badge/Docs-pauth.me%2Fdocs-green)](https://pauth.me/docs)
+[![npm](https://img.shields.io/npm/v/pauth-js)](https://www.npmjs.com/package/pauth-js)
+
 > Official JavaScript/TypeScript SDK for [pauth.me](https://pauth.me)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
